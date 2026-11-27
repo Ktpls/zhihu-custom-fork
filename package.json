@@ -2,7 +2,7 @@
   "name": "zhihu-custom",
   "displayName": "知乎修改器 LollipopSpec增强版",
   "version": "5.21.4m5",
-  "description": "提供一些额外的功能，包括按回答长度过滤、高性能黑名单等。 git https://github.com/Ktpls/zhihu-custom-fork。 fork 自 https://greasyfork.org/zh-CN/scripts/423404-知乎修改器-持续更新-努力实现功能最全的知乎配置插件 ...",
+  "description": "提供一些原版没有的额外功能，包括按回答长度过滤、高性能黑名单等，另外修复部分原版bug。 git https://github.com/Ktpls/zhihu-custom-fork。 fork 自 https://greasyfork.org/zh-CN/scripts/423404-知乎修改器-持续更新-努力实现功能最全的知乎配置插件 ...",
   "main": "index.js",
   "scripts": {
     "dev": "APP_ENV=dev node ./build-config/esbuild.build.js",
