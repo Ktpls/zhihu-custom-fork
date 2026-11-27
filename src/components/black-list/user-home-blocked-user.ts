@@ -4,12 +4,26 @@ const CLASS_TOP_BLOCK = 'ctz-top-block-in-user-home';
 let blockObserver: MutationObserver | undefined;
 
 let index = 0;
+/** 个人主页头部（React 渲染）尚未就绪时的重试次数，避免初次加载因元素未出现而放弃添加按钮 */
+let topBlockUserRetry = 0;
 /** 用户主页置顶「屏蔽用户」按钮 */
 export const topBlockUser = async () => {
   const { userHomeTopBlockUser } = await myStorage.getConfig();
+  if (!userHomeTopBlockUser) return;
+
   const nodeUserHeaderOperate = dom('.ProfileHeader-contentFooter .MemberButtonGroup');
   const nodeFooterOperations = dom('.Profile-footerOperations');
-  if (!nodeUserHeaderOperate || !userHomeTopBlockUser || !nodeFooterOperations) return;
+  if (!nodeUserHeaderOperate || !nodeFooterOperations) {
+    // 知乎个人主页头部由 React 渲染，onBodyLoad 执行时元素可能尚未就绪。
+    // 此时直接 return 会导致按钮永不出现，故在此处延迟重试。
+    if (topBlockUserRetry < 30) {
+      topBlockUserRetry++;
+      setTimeout(topBlockUser, 500);
+    }
+    return;
+  }
+  topBlockUserRetry = 0;
+
   const isMe = nodeUserHeaderOperate.innerText.includes('编辑个人资料');
   if (isMe) return;
 

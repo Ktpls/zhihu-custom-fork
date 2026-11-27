@@ -3,16 +3,16 @@ import { store } from '../store';
 import { CTZ_HIDDEN_ITEM_CLASS, dom, domA, domC, domP, fnLog, myStorage } from '../tools';
 import {
   addBlockUser,
+  BLOCKED_USER_LIST_TYPE,
   changeBlockedUsersBox,
   CLASS_BLOCK_USER_BOX,
   CLASS_BTN_ADD_BLOCKED,
   CLASS_BTN_REMOVE_BLOCKED,
   createBlockedUserTagHTML,
-  BLOCKED_USER_LIST_TYPE,
-  TBlockedUserListType,
   IBlockedUser,
   removeBlockUser,
   removeItemAfterBlock,
+  TBlockedUserListType,
 } from './black-list';
 
 /** 格式化评论区接口内的用户信息并储存 */
@@ -149,8 +149,17 @@ const formatComments = async (nodeComments?: HTMLElement, commentBoxClass = '.cs
 
     if (!item.getAttribute(ATTR_ID) || item.classList.contains(CTZ_HIDDEN_ITEM_CLASS)) continue;
 
-    const itemUserBox = item.querySelector(`${commentBoxClass} .css-14nvvry .css-swj9d4`) as HTMLElement;
-    if (!itemUserBox) continue;
+    /** 查找评论用户容器，尝试多个选择器（知乎类名可能变更） */
+    let itemUserBox = item.querySelector(`${commentBoxClass} .css-14nvvry .css-swj9d4`) as HTMLElement;
+    if (!itemUserBox) {
+      itemUserBox = item.querySelector(`${commentBoxClass} .css-swj9d4`) as HTMLElement;
+    }
+    if (!itemUserBox) {
+      itemUserBox = item.querySelector('.css-swj9d4') as HTMLElement;
+    }
+    if (!itemUserBox) {
+      continue;
+    }
     /** 获取当前评论的用户信息，可能有两条的情况（回复评论） */
     const itemCommentUsers = itemUserBox.querySelectorAll('.css-1tww9qq');
     /** 当前 item 是否隐藏 */
