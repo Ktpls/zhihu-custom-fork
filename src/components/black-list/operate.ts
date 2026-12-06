@@ -270,3 +270,29 @@ export const onTransferZhihuBlacklistToLocal = async () => {
   initHTMLBlockedUsers(document.body);
   message('知乎黑名单已转移到本地黑名单');
 };
+
+/** 转移本地黑名单到知乎黑名单（仅转移配置，不向知乎服务器推送） */
+export const onTransferLocalBlacklistToZhihu = async () => {
+  if (!confirm('确定要将所有本地黑名单用户转移到知乎黑名单吗？\n此操作仅在配置中转移：清空本地黑名单，并合并到知乎黑名单（标签将合并），不会向知乎服务器推送。')) return;
+
+  const config = await myStorage.getConfig();
+  const { blockedUsers = [], localBlockedUsers = [] } = config;
+
+  if (!localBlockedUsers.length) {
+    message('本地黑名单为空，无需转移');
+    return;
+  }
+
+  // 合并本地黑名单和知乎黑名单（去重并合并标签）
+  const mergedList = mergeBlockedUsers([...blockedUsers, ...localBlockedUsers]);
+
+  await myStorage.updateConfig({
+    ...config,
+    blockedUsers: mergedList,
+    localBlockedUsers: [], // 清空本地黑名单
+  });
+
+  // 更新 UI
+  initHTMLBlockedUsers(document.body);
+  message('本地黑名单已转移到知乎黑名单（仅配置转移，未推送知乎）');
+};
